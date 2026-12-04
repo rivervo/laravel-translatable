@@ -53,6 +53,8 @@ impl laravel_translatable::HasTranslations for TestModelWithoutFallback {
     }
 }
 
+laravel::db::migrations!(fn migrations = "tests/database/migrations");
+
 pub fn configure_with(
     provider: TranslatableServiceProvider,
     config: impl Fn(&mut TranslatableConfig) + Send + Sync + 'static,
@@ -68,7 +70,7 @@ pub fn configure_with(
             providers.add(provider.clone());
         })
         .with_config(move |settings, _| config(settings.section_mut::<TranslatableConfig>()))
-        .with_migrations(laravel::db::migrations!("tests/database/migrations"))
+        .with_migrations(migrations())
         .refresh_database()
 }
 
