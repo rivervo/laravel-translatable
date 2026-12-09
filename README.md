@@ -133,7 +133,7 @@ pub async fn localize(request: Request, next: Next) -> Response {
 }
 ```
 
-`laravel_translatable::locale()` returns the current locale. Laravel Rust 0.2 has no application locale of its own, so this package keeps it.
+`laravel_translatable::locale()` returns the current locale. Laravel Rust 0.3 has no application locale of its own, so this package keeps it.
 
 ## Fallbacks
 
@@ -217,7 +217,7 @@ cargo test --all-features
 - **Translations are read with methods**, such as `translated("name")` for `$model->name`, because a Rust field can't change what it returns by locale.
 - **Changing translations is `async`**, because it dispatches `TranslationHasBeenSet` as PHP does, and **`save_translations()` saves them**, as described above.
 - **The missing-key callback gets the model's type name** in `MissingTranslation::model`, not the model itself, and returns `Option<String>`; there's no exception to catch.
-- **The current locale is the package's own** (`set_locale`, `locale`), read from `APP_LOCALE`, since Laravel Rust 0.2 has no application locale.
+- **The current locale is the package's own** (`set_locale`, `locale`), read from `APP_LOCALE`, since Laravel Rust 0.3 has no application locale.
 
 ## Not yet ported (planned for a later release)
 
