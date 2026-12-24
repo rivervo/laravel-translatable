@@ -470,7 +470,7 @@ pub trait HasTranslations: Sized {
         let fallback = self
             .fallback_locale()
             .or_else(|| config.fallback_locale.clone())
-            .unwrap_or_else(|| config.app_fallback_locale.clone());
+            .unwrap_or_else(config::app_fallback_locale);
 
         if translated.contains(&fallback) {
             return Ok(fallback);

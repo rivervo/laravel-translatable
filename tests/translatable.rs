@@ -23,7 +23,7 @@ fn with_fallback_nl_package_en() -> Application {
     configure_with(
         TranslatableServiceProvider::new().fallback::<fn(&_) -> _>(Some("en"), false, None),
         |config| {
-            config.app_fallback_locale = "nl".to_owned();
+            config.app.fallback_locale = "nl".to_owned();
         },
     )
     .create()
@@ -84,7 +84,7 @@ fn with_empty_fallback() -> Application {
     configure_with(
         TranslatableServiceProvider::new().fallback::<fn(&_) -> _>(Some(""), false, None),
         |config| {
-            config.app_fallback_locale = String::new();
+            config.app.fallback_locale = String::new();
         },
     )
     .create()
@@ -365,7 +365,7 @@ fn with_fallback_any() -> Application {
     configure_with(
         TranslatableServiceProvider::new().fallback::<fn(&_) -> _>(None, true, None),
         |config| {
-            config.app_fallback_locale = "en".to_owned();
+            config.app.fallback_locale = "en".to_owned();
         },
     )
     .create()

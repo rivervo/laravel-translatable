@@ -1,13 +1,11 @@
-//! The package's settings: the PHP package's `Translatable` class, plus the application locales
-//! it reads from `config/app.php`.
+//! The package's settings: the PHP package's `Translatable` class, and the application locale it
+//! reads from Laravel's `app` configuration.
 
 use std::fmt;
 use std::sync::Arc;
 
 use laravel::config::Section;
 use serde_json::Value;
-
-const LOCALE_KEY: &str = "laravel_translatable.locale";
 
 /// What the missing-key callback is told when a translation is missing for the requested locale:
 /// the arguments of PHP's `missingKeyCallback`.
@@ -50,8 +48,8 @@ impl fmt::Debug for MissingKeyCallback {
     }
 }
 
-/// The package's settings, the properties of the PHP package's `Translatable` class, plus the
-/// application locales it reads from `config/app.php`:
+/// The package's settings, the properties of the PHP package's `Translatable` class. The current
+/// and fallback locales are the application's (`APP_LOCALE`, `APP_FALLBACK_LOCALE`):
 ///
 /// ```ignore
 /// use laravel_translatable::TranslatableConfig;
@@ -68,20 +66,9 @@ impl fmt::Debug for MissingKeyCallback {
 /// with PHP's method names: `fallback`, `allow_null_for_translation` and so on.
 #[derive(Debug, Clone, Section)]
 pub struct TranslatableConfig {
-    /// The application's locale, read from `APP_LOCALE` as Laravel's `app.locale`. `en` by
-    /// default. [`set_locale`](crate::set_locale) changes it for the current request.
-    #[env("APP_LOCALE", default = "en")]
-    pub locale: String,
-
-    /// The application's fallback locale, read from `APP_FALLBACK_LOCALE` as Laravel's
-    /// `app.fallback_locale`. `en` by default. Used when
-    /// [`fallback_locale`](Self::fallback_locale) isn't set.
-    #[env("APP_FALLBACK_LOCALE", default = "en")]
-    pub app_fallback_locale: String,
-
     /// If a translation has not been set for a given locale, use this locale instead:
-    /// `Translatable::$fallbackLocale`. `None` uses
-    /// [`app_fallback_locale`](Self::app_fallback_locale).
+    /// `Translatable::$fallbackLocale`. `None` uses the application's fallback locale,
+    /// `APP_FALLBACK_LOCALE`, as PHP's `config('app.fallback_locale')`.
     pub fallback_locale: Option<String>,
 
     /// If a translation has not been set for a given locale and the fallback locale, any other
@@ -123,21 +110,32 @@ pub(crate) fn current() -> TranslatableConfig {
         .unwrap_or_default()
 }
 
-/// The current locale: the one [`set_locale`] set for this request, job, or command, or else
-/// `APP_LOCALE`. Laravel's `App::getLocale()`, which the PHP package reads as `config('app.locale')`.
+/// The current locale: Laravel's [`lang::locale`](laravel::lang::locale), the one
+/// [`set_locale`] (or `laravel::lang::set_locale`) chose for this request, job, or command, or
+/// else `APP_LOCALE`. The PHP package reads it as `config('app.locale')`, which
+/// `App::setLocale()` changes. `en` outside the application.
 #[must_use]
 pub fn locale() -> String {
-    if laravel::context::Context::current().is_some()
-        && let Some(locale) = laravel::context::get_hidden::<String>(LOCALE_KEY)
-    {
-        return locale;
+    if laravel::context::Context::current().is_none() {
+        return "en".to_owned();
     }
 
-    current().locale
+    laravel::lang::locale()
+}
+
+/// The application's fallback locale, `APP_FALLBACK_LOCALE`: PHP's `config('app.fallback_locale')`.
+/// `en` outside the application.
+pub(crate) fn app_fallback_locale() -> String {
+    if laravel::context::Context::current().is_none() {
+        return "en".to_owned();
+    }
+
+    laravel::config().app.fallback_locale.clone()
 }
 
 /// Sets the current locale for the rest of the request, job, or command, as Laravel's
-/// `App::setLocale()`. A middleware is a good place to call it:
+/// `App::setLocale()`. It is Laravel's [`lang::set_locale`](laravel::lang::set_locale), so the
+/// application's own translations follow it too. A middleware is a good place to call it:
 ///
 /// ```ignore
 /// #[middleware]
@@ -154,5 +152,5 @@ pub fn locale() -> String {
 ///
 /// Panics outside a request, a job, a command, or an `Application::scope`.
 pub fn set_locale(locale: &str) {
-    laravel::context::add_hidden(LOCALE_KEY, locale);
+    laravel::lang::set_locale(locale);
 }

@@ -4,6 +4,12 @@ All notable changes to this package are documented here. The format follows [Kee
 
 ## Unreleased
 
+## 0.5.0 — 2026-12-24
+
+- Requires laravel-rust 0.5. Applications on laravel-rust 0.4 stay on the previous release.
+- The current locale is now Laravel's application locale: `locale()` and `set_locale()` are `laravel::lang::locale()` and `laravel::lang::set_locale()`, and the fallback is `laravel::config().app.fallback_locale`, as the PHP package reads `config('app.locale')` and `config('app.fallback_locale')`. A locale set with `laravel::lang::set_locale` now applies to translations too.
+- Removed `TranslatableConfig::locale` and `TranslatableConfig::app_fallback_locale`; set `APP_LOCALE` / `APP_FALLBACK_LOCALE` or `config.app.locale` / `config.app.fallback_locale` instead.
+
 ## 0.4.0 — 2026-12-17
 
 - Requires laravel-rust 0.4 (no code changes; thanks @MElkmeshi, #2). Applications on laravel-rust 0.3 stay on the previous release.

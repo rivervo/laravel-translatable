@@ -1,9 +1,10 @@
 #![allow(dead_code)]
 
+use laravel::config::Config;
 use laravel::foundation::ApplicationBuilder;
 use laravel::model::model;
 use laravel::prelude::*;
-use laravel_translatable::{TranslatableConfig, TranslatableServiceProvider, Translations, translatable};
+use laravel_translatable::{TranslatableServiceProvider, Translations, translatable};
 
 /// The PHP package's `TestModel`, without the mutator field.
 #[model]
@@ -57,7 +58,7 @@ laravel::db::migrations!(fn migrations = "tests/database/migrations");
 
 pub fn configure_with(
     provider: TranslatableServiceProvider,
-    config: impl Fn(&mut TranslatableConfig) + Send + Sync + 'static,
+    config: impl Fn(&mut Config) + Send + Sync + 'static,
 ) -> ApplicationBuilder {
     Application::configure()
         .for_testing(env!("CARGO_MANIFEST_DIR"))
@@ -69,7 +70,7 @@ pub fn configure_with(
         .with_providers(move |providers| {
             providers.add(provider.clone());
         })
-        .with_config(move |settings, _| config(settings.section_mut::<TranslatableConfig>()))
+        .with_config(move |settings, _| config(settings))
         .with_migrations(migrations())
         .refresh_database()
 }
